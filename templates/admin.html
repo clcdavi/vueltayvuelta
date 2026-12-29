@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel de {{ NOMBRE }}</title>
+<link rel="icon" href="{{ url_for('static', filename='icono.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<script type="module" src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</head>
+<body>
+<header>
+  <h1><img src="{{ url_for('static', filename='icono.svg') }}" alt="" width="32" height="32">Panel de {{ NOMBRE }}</h1>
+  <form method="post" action="/admin/salir"><button class="suave">Salir</button></form>
+</header>
+
+<div class="filtros">
+  <div role="group" aria-label="Período" id="periodos">
+    {% for d in periodos %}<button data-dias="{{ d }}" aria-pressed="false">{{ d }} días</button>{% endfor %}
+  </div>
+  <div class="bajar">
+    <a id="csv-diario" href="/admin/diario.csv?dias=30" download>Bajar resumen diario (CSV)</a>
+    <a id="csv-eventos" href="/admin/eventos.csv?dias=30" download>Bajar eventos (CSV)</a>
+  </div>
+</div>
+
+<p id="aviso" role="status">Cargando…</p>
+<main id="panel" hidden>
+  <section class="ancha" aria-labelledby="t-dau">
+    <div class="hoy">
+      <h2 id="t-dau">Jugaron hoy (DAU)</h2>
+      <p class="heroe" id="dau"></p>
+    </div>
+    <dl id="cifras"></dl>
+    <h3>Personas que jugaron cada día</h3>
+    <div class="grafico" id="g-dias"></div>
+    <details><summary>Ver tabla por día</summary><div class="rollo" id="tabla-dias"></div></details>
+  </section>
+
+  <section aria-labelledby="t-ret">
+    <h2 id="t-ret">¿Vuelven?</h2>
+    <p class="nota">De quienes entraron por primera vez, cuántos jugaron 1, 7 y 30 días después. Hoy no cuenta: falta que termine.</p>
+    <div id="retencion"></div>
+  </section>
+
+  <section class="alta" aria-labelledby="t-emb">
+    <h2 id="t-emb">¿Hasta qué nivel llegan?</h2>
+    <p class="nota">Jugadores nuevos del período que alcanzaron cada nivel.</p>
+    <div id="embudo"></div>
+  </section>
+
+  <section aria-labelledby="t-anu">
+    <h2 id="t-anu">Anuncios</h2>
+    <p class="nota">Cuántos se ofrecieron y cuántos se vieron enteros. Son simulados.</p>
+    <div id="anuncios"></div>
+  </section>
+
+  <section aria-labelledby="t-ori">
+    <h2 id="t-ori">¿De dónde vienen?</h2>
+    <p class="nota">Jugadores nuevos según el enlace que los trajo.</p>
+    <div id="origenes"></div>
+  </section>
+
+  <section aria-labelledby="t-dis">
+    <h2 id="t-dis">¿Con qué juegan?</h2>
+    <p class="nota">Personas por dispositivo.</p>
+    <div id="dispositivos"></div>
+  </section>
+
+  <section class="ancha" aria-labelledby="t-ven">
+    <h2 id="t-ven">Ingresos y compras</h2>
+    <p class="nota">Solo la plata suma ingresos. Las monedas del juego, no.</p>
+    <div id="compras"></div>
+  </section>
+
+  <section class="ancha" aria-labelledby="t-err">
+    <h2 id="t-err">Errores</h2>
+    <p class="nota">Lo que falló, de más a menos repetido.</p>
+    <div class="rollo" id="errores"></div>
+  </section>
+</main>
+<div id="globo" hidden></div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel de {{ NOMBRE }}</title>
+<link rel="icon" href="{{ url_for('static', filename='icono.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="puerta">
+<main>
+  <img src="{{ url_for('static', filename='icono.svg') }}" alt="" width="64" height="64">
+  <h1>Panel de {{ NOMBRE }}</h1>
+  {% if falta %}
+  <p>Falta la clave del panel. Definí <code>PARRILLA_ADMIN_CLAVE</code> en el archivo <code>.env</code> y reiniciá el servidor.</p>
+  {% else %}
+  <form method="post" action="/admin">
+    <label for="clave">Clave</label>
+    <input id="clave" name="clave" type="password" autocomplete="current-password" required autofocus
+      {% if error %}aria-invalid="true" aria-describedby="falla"{% endif %}>
+    {% if error %}<p id="falla" class="falla" role="alert">{{ error }}</p>{% endif %}
+    <button>Entrar</button>
+  </form>
+  {% endif %}
+</main>
+</body>
+</html>

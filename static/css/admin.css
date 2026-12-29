@@ -1,0 +1,117 @@
+@font-face { font-family: "Archivo"; src: url(../fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+  --fondo: #eef3f4;
+  --hoja: #ffffff;
+  --tinta: #191919;
+  --tenue: #595959;
+  --linea: #dfe5e7;
+  --marca: #17438c;
+  --sobre-marca: #ffffff;
+  --dato: #257de0;
+  --via: #e8eef2;
+  --falla: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #101112;
+    --hoja: #191919;
+    --tinta: #efefef;
+    --tenue: #a6a6a6;
+    --linea: #303234;
+    --marca: #9cc3f5;
+    --sobre-marca: #10233f;
+    --dato: #338ced;
+    --via: #26292c;
+    --falla: #ff9a90;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0 auto; max-width: 1120px; padding: 20px 16px 48px; background: var(--fondo); color: var(--tinta); font: 16px/1.45 Archivo, system-ui, sans-serif; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1 { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 750; }
+h2 { font-size: 1.125rem; font-weight: 700; text-wrap: balance; }
+h3 { margin-top: 24px; font-size: .9375rem; font-weight: 600; }
+a { color: var(--marca); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--dato); outline-offset: 2px; border-radius: 4px; }
+
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--marca); color: var(--sobre-marca); font: inherit; font-weight: 600; cursor: pointer; }
+button.suave { background: none; color: var(--marca); }
+
+.filtros { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin: 16px 0; }
+#periodos { display: flex; gap: 4px; }
+#periodos button { background: none; color: var(--tinta); }
+#periodos button[aria-pressed="true"] { background: var(--marca); color: var(--sobre-marca); }
+.bajar { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.bajar a { padding: 10px 0; font-size: .9375rem; }
+
+#panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; transition: opacity .15s; }
+#panel[aria-busy="true"] { opacity: .55; }
+section { min-width: 0; padding: 20px; border-radius: 12px; background: var(--hoja); }
+.ancha { grid-column: 1 / -1; }
+.alta { grid-row: span 2; }
+.nota { margin: 4px 0 16px; color: var(--tenue); font-size: .9375rem; max-width: 60ch; }
+.vacio { color: var(--tenue); }
+
+.heroe { font-size: 4rem; line-height: 1.05; font-weight: 750; }
+#cifras { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--linea); }
+dt { color: var(--tenue); font-size: .875rem; }
+dd { font-size: 1.5rem; font-weight: 700; }
+dd small, .tres small { display: block; color: var(--tenue); font-size: .8125rem; font-weight: 400; }
+
+.grafico { position: relative; margin-top: 8px; }
+.grafico svg { display: block; width: 100%; height: 220px; overflow: visible; touch-action: pan-y; }
+.grafico text { fill: var(--tenue); font-size: 12px; font-variant-numeric: tabular-nums; }
+.reja { stroke: var(--linea); }
+.guia { stroke: var(--tenue); }
+.serie { fill: none; stroke: var(--dato); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.punto { fill: var(--dato); stroke: var(--hoja); stroke-width: 2; }
+#globo { position: fixed; z-index: 2; pointer-events: none; padding: 8px 12px; border-radius: 8px; background: var(--tinta); color: var(--hoja); font-size: .875rem; }
+#globo b { display: block; font-size: 1rem; }
+
+.barras { display: grid; grid-template-columns: minmax(64px, max-content) 1fr max-content; gap: 6px 12px; align-items: center; margin: 0; padding: 0; list-style: none; }
+.barras li { display: contents; }
+.barras .nombre { max-width: 150px; overflow-wrap: anywhere; font-size: .9375rem; }
+.barras .via { height: 20px; }
+.barras i { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--dato); }
+.barras .valor { font-variant-numeric: tabular-nums; font-size: .9375rem; text-align: right; }
+.barras .valor span { display: inline-block; width: 5.5ch; color: var(--tenue); }
+
+.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tres b { display: block; font-size: 1.75rem; line-height: 1.2; }
+.tres .via { height: 8px; margin: 8px 0 0; border-radius: 4px; background: var(--via); overflow: hidden; }
+.tres .via i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--dato); }
+
+details { margin-top: 12px; }
+summary { padding: 10px 0; color: var(--marca); cursor: pointer; }
+.rollo { overflow-x: auto; }
+#tabla-dias { max-height: 360px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+th { color: var(--tenue); font-weight: 600; font-size: .875rem; }
+th, td { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; }
+td { overflow-wrap: anywhere; }
+.rollo td { min-width: 80px; }
+#errores td:first-child { min-width: 200px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.puerta { display: grid; place-items: center; min-height: 100dvh; }
+.puerta main { width: min(100%, 340px); }
+.puerta h1 { margin: 12px 0 20px; font-size: 1.5rem; }
+.puerta form { display: grid; gap: 8px; }
+.puerta label { font-weight: 600; }
+.puerta input { min-height: 48px; padding: 0 12px; border: 1px solid var(--tenue); border-radius: 8px; background: var(--hoja); color: var(--tinta); font: inherit; }
+.puerta button { margin-top: 8px; min-height: 48px; }
+.falla { color: var(--falla); }
+
+@media (max-width: 760px) {
+  #panel { grid-template-columns: minmax(0, 1fr); }
+  .alta { grid-row: auto; }
+  #cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  section { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { #panel { transition: none; } }
+@media (forced-colors: active) { .barras i, .tres .via i { background: CanvasText; } }
