@@ -119,19 +119,28 @@ En iPhone la app instalada puede no compartir la cookie con Safari y arrancar ot
 
 ## Deploy
 
+Con Docker y un túnel de Cloudflare. No hace falta abrir puertos.
+
+1. Cloudflare Zero Trust, Networks, Tunnels: crear un túnel y copiar su token.
+2. En ese túnel, agregar la ruta: tu subdominio hacia `http://juego:8000`.
+3. En el servidor:
+
 ```bash
-docker build -t vuelta-y-vuelta .
-docker run -d --name juego --restart unless-stopped -p 127.0.0.1:8000:8000 \
-  -v juego-datos:/datos -e PARRILLA_PROXY=1 -e PARRILLA_ADMIN_CLAVE='tu-clave' vuelta-y-vuelta
+git clone https://github.com/clcdavi/vueltayvuelta.git && cd vueltayvuelta
+cp .env.example .env && nano .env      # clave del panel y token del túnel
+docker compose up -d --build
+docker compose ps                      # juego debe decir healthy
 ```
 
-Delante va un proxy con HTTPS. Con Caddy alcanza `tu-dominio.com { reverse_proxy 127.0.0.1:8000 }`.
-Sin Docker: `gunicorn --workers 1 --threads 8 --bind 127.0.0.1:8000 "app:create_app()"`.
+Actualizar: `git pull && docker compose up -d --build`.
+
+Con otro proxy HTTPS delante: `gunicorn --workers 1 --threads 8 --bind 127.0.0.1:8000 "app:create_app()"`.
 
 - `PARRILLA_PROXY=1` solo si el puerto no se ve desde afuera: confía en lo que dice el proxy.
+- Elegí bien el dominio: mudarlo después deja a cada jugador sin su partida.
 - Un solo proceso y disco persistente. No sirve un hosting que borre archivos al reiniciar.
 - `/salud` responde `ok`.
-- Respaldo: `python respaldar.py`. Con Docker: `docker cp respaldar.py juego:/tmp/ && docker exec juego python /tmp/respaldar.py /datos/parrilla.db /datos/respaldos`.
+- Respaldo diario en el volumen, se guardan 14. Bajarlos: `docker compose cp juego:/datos/respaldos .`. Conviene copiarlos fuera del servidor.
 - Tope: 60 partidas nuevas por hora y por conexión.
 
 ## Archivos

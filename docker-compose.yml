@@ -1,0 +1,31 @@
+# Juego aislado del resto del servidor: red, volumen y túnel propios. No abre puertos.
+name: vueltayvuelta
+services:
+  juego:
+    build: .
+    image: vueltayvuelta
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      PARRILLA_PROXY: "1"
+      PARRILLA_ADMIN_CLAVE: ${PARRILLA_ADMIN_CLAVE:?Falta la clave del panel en .env}
+    volumes: [datos:/datos]
+  respaldo:
+    image: vueltayvuelta
+    restart: unless-stopped
+    depends_on: {juego: {condition: service_healthy}}
+    healthcheck: {disable: true}
+    volumes: [datos:/datos]
+    # Uno por día. Guarda 14.
+    command: >
+      sh -c "while true; do python respaldar.py /datos/parrilla.db /datos/respaldos;
+      find /datos/respaldos -name 'parrilla-*.db' -mtime +14 -delete; sleep 86400; done"
+  tunel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on: {juego: {condition: service_healthy}}
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Falta el token del túnel en .env}
+volumes:
+  datos:
