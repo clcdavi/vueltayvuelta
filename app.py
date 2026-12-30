@@ -6,7 +6,7 @@ import random
 import secrets
 import time
 
-from flask import Flask, g, jsonify, render_template, request
+from flask import Flask, g, jsonify, redirect, render_template, request
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -126,6 +126,12 @@ def create_app(ruta_db=None, reloj=time.time, rng=None):
         except Exception:                    # la base puede ser justamente lo que falló
             logging.exception("No se pudo anotar el error")
         return jsonify(error="servidor", mensaje="El servidor no responde."), 500
+
+    @app.before_request
+    def siempre_https():
+        # El proxy avisa con esta cabecera. El control de salud interno no la trae.
+        if os.environ.get("PARRILLA_PROXY") == "1" and request.headers.get("X-Forwarded-Proto") == "http":
+            return redirect(request.url.replace("http://", "https://", 1), 308)
 
     @app.after_request
     def cabeceras(r):

@@ -171,3 +171,13 @@ def test_detras_de_proxy(ruta, monkeypatch):
     monkeypatch.setenv("PARRILLA_PROXY", "1")
     r = create_app(ruta).test_client().post("/api/entrar", json={}, headers={"X-Forwarded-Proto": "https"})
     assert "Secure" in r.headers["Set-Cookie"] and "Strict-Transport-Security" in r.headers
+
+
+def test_http_pasa_a_https(ruta, monkeypatch):
+    monkeypatch.setenv("PARRILLA_PROXY", "1")
+    cl = create_app(ruta).test_client()
+    r = cl.get("/?amigo=ABC123", headers={"X-Forwarded-Proto": "http", "Host": "juego.test"})
+    assert r.status_code == 308 and r.headers["Location"] == "https://juego.test/?amigo=ABC123"
+    assert cl.get("/salud").status_code == 200
+    monkeypatch.delenv("PARRILLA_PROXY")
+    assert create_app(ruta).test_client().get("/", headers={"X-Forwarded-Proto": "http"}).status_code == 200
