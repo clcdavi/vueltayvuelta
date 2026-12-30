@@ -13,7 +13,7 @@ const PASOS = [
   { en: '#heladera', texto: '¿Te falta mercadería? Tocá la heladera. Se repone sola.' },
   { en: '#mostrador', texto: 'Cuando tengas mi pedido, entregámelo. Cobrás, subís de nivel y el local crece.' },
 ];
-let paso = 0, alTerminar;
+let paso = 0, alTerminar, recuperable = false;
 
 export const pendiente = () => !vista;
 
@@ -22,6 +22,7 @@ function mostrar() {
   $('globo-texto').textContent = texto;
   $('globo-dibujo').innerHTML = dibujo ? `${dibujar(dibujo[0])}<b>+</b>${dibujar(dibujo[1])}<b>=</b>${dibujar(dibujo[2])}` : '';
   $('guia-seguir').textContent = paso === PASOS.length - 1 ? '¡A cocinar!' : 'Seguir';
+  $('guia-recuperar').hidden = paso > 0 || !recuperable;
   $('guia-saltar').hidden = paso === PASOS.length - 1;
   const r = en ? document.querySelector(en).getBoundingClientRect() : null;
   const alto = innerHeight, m = 6;
@@ -43,7 +44,8 @@ function cerrar() {
   if ($('guia').open) $('guia').close();
 }
 
-export function abrir(luego) {
+export function abrir(luego, conRecuperar = false) {
+  recuperable = conRecuperar;
   paso = 0;
   alTerminar = luego;
   $('globo-cara').innerHTML = CLIENTES.rosa.cara;

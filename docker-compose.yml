@@ -9,6 +9,9 @@ services:
     environment:
       PARRILLA_PROXY: "1"
       PARRILLA_ADMIN_CLAVE: ${PARRILLA_ADMIN_CLAVE:?Falta la clave del panel en .env}
+      GOOGLE_CLIENTE: ${GOOGLE_CLIENTE:-}
+      GOOGLE_SECRETO: ${GOOGLE_SECRETO:-}
+      PARRILLA_CONTACTO: ${PARRILLA_CONTACTO:-}
     volumes: [datos:/datos]
   respaldo:
     image: vueltayvuelta

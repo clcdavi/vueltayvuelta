@@ -3,6 +3,7 @@ import * as guia from './guia.js';
 import * as libreta from './libreta.js';
 import * as ranking from './ranking.js';
 import * as anuncio from './anuncio.js';
+import * as cuenta from './cuenta.js';
 import './instalar.js';
 import { contar, entrada } from './metricas.js';
 import { pedir } from './red.js';
@@ -221,7 +222,18 @@ function sumar(x, y, texto) {
   efecto('suma', x, y, [{ transform: 'translate(-50%, 0)' }, { transform: 'translate(-50%, 0)', offset: .5 }, { transform: 'translate(-50%, -34px)', opacity: 0 }], 1100, (d) => { d.textContent = texto; });
 }
 
-function festejarNivel(nivel) { cartel(`¡Nivel ${nivel}!`, libreta.novedades(nivel, reglas)); }
+/** Doña Rosa sugiere guardar la partida, una sola vez y sin cortar una jugada. */
+let relojCuenta;
+function ofrecerCuenta() {
+  clearTimeout(relojCuenta);
+  if (!e || !cuenta.conviene(e.nivel)) return;
+  relojCuenta = setTimeout(() => {
+    if (arrastre || enVuelo || document.hidden || document.querySelector('dialog[open]')) return ofrecerCuenta();
+    cuenta.ofrecer();
+  }, 3500);
+}
+
+function festejarNivel(nivel) { ofrecerCuenta(); cartel(`¡Nivel ${nivel}!`, libreta.novedades(nivel, reglas)); }
 
 function avisarLiga({ puesto, resultado, liga }) {
   const titulo = { sube: `¡Subiste a ${liga}!`, baja: `Bajaste a ${liga}`, queda: `Seguís en ${liga}` }[resultado];
@@ -297,9 +309,11 @@ async function sincronizar() {
     desfasado = false;
     if (!celdas.length) armarTablero();
     adoptar(r.estado);
+    cuenta.actualizar(r.google);
     if (r.aviso_liga) avisarLiga(r.aviso_liga);
     $('juego').setAttribute('aria-busy', 'false');
-    if (guia.pendiente() && !document.querySelector('dialog[open]')) guia.abrir(pista);
+    if (guia.pendiente() && !document.querySelector('dialog[open]')) guia.abrir(pista, cuenta.sirve());
+    ofrecerCuenta();
     return true;
   } catch (error) {
     if (e) decir(error.message, true); else $('xp').textContent = 'Sin conexión. Reintentamos solos.';
@@ -570,6 +584,7 @@ $('nombre').addEventListener('click', () => {
   $('apodo').select();
 });
 $('ver-guia').addEventListener('click', () => { $('cambio').close(); guia.abrir(pista); });
+cuenta.iniciar({ decir, sonar });
 $('cancelar').addEventListener('click', () => $('cambio').close());
 $('cambio').querySelector('form').addEventListener('submit', async (ev) => {
   ev.preventDefault();

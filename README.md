@@ -155,6 +155,7 @@ juego/proveedores.py anuncios y cobros simulados, reemplazable
 juego/metricas.py    eventos, sesiones, cálculos
 juego/admin.py       panel, clave y CSV
 juego/base.py        SQLite
+juego/google.py      guardar y recuperar partida con Google
 static/js/juego.js   pantalla, arrastre, fila de jugadas
 static/js/guia.js     guía inicial de Doña Rosa
 static/js/libreta.js  premio diario, misiones, logros, decoración
@@ -163,6 +164,7 @@ static/js/dibujos.js los 24 ítems y los clientes, en SVG
 static/js/sonido.js  sonidos sintetizados y vibración
 static/js/anuncio.js  anuncio simulado, reemplazable
 static/js/instalar.js instalación
+static/js/cuenta.js   ofrecer, recuperar y elegir partida
 templates/sw.js       copia para abrir sin señal
 static/js/metricas.js origen, salida, errores
 static/js/admin.js   gráficos del panel
@@ -177,7 +179,18 @@ Al mover, manda qué cree que hay en cada celda: si no coincide, el servidor
 rechaza (409) y el navegador vuelve a pedir el estado.
 
 El invitado se identifica con una cookie HttpOnly. La base guarda solo su hash.
-Borrar las cookies pierde la partida: no hay datos personales para recuperarla.
+Borrar las cookies pierde la partida, salvo que la haya guardado con Google.
+
+## Guardar con Google
+
+Opcional. Se pide solo `openid`: Google no manda mail, nombre ni foto. La base
+guarda una huella (SHA-256) del identificador. Sin `GOOGLE_CLIENTE` y
+`GOOGLE_SECRETO` en `.env`, el botón no aparece.
+
+- Credencial: [Google Auth Platform](https://console.cloud.google.com/auth/clients), tipo aplicación web.
+- Dirección de regreso: `https://TU-DOMINIO/google/volver`.
+- Si la cuenta ya tiene otra partida, el jugador elige cuál sigue.
+- No cambiar de proyecto de Google: el identificador se compara entre entradas.
 
 ## Límites conocidos
 

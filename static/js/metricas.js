@@ -3,6 +3,7 @@ import { pedir } from './red.js';
 
 function origen() {
   const p = new URLSearchParams(location.search);
+  if (p.get('google')) return 'directo';
   if (p.get('amigo')) return 'amigo';
   if (p.get('utm_source')) return p.get('utm_source');
   try {

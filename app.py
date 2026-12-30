@@ -6,17 +6,17 @@ import random
 import secrets
 import time
 
-from flask import Flask, g, jsonify, redirect, render_template, request
+from flask import Flask, g, jsonify, redirect, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from juego import admin, base, config, logica, metricas, ranking, tienda
+from juego import admin, base, config, google, logica, metricas, ranking, tienda
 
 COOKIE = "parrilla"
 UN_ANIO = 365 * 24 * 3600
 
 
-def create_app(ruta_db=None, reloj=time.time, rng=None):
+def create_app(ruta_db=None, reloj=time.time, rng=None, cuenta=None):
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 4096
     app.json.ensure_ascii = False
@@ -30,6 +30,7 @@ def create_app(ruta_db=None, reloj=time.time, rng=None):
         ruta_db = os.path.join(app.instance_path, "parrilla.db")
     base.iniciar(ruta_db)
     rng = rng or random.SystemRandom()
+    cuenta = cuenta or google.Google()
     nuevos = {}                                      # conexión -> altas de la última hora
 
     def controlar_altas(ahora):
@@ -75,6 +76,12 @@ def create_app(ruta_db=None, reloj=time.time, rng=None):
         if not isinstance(datos, dict):
             raise logica.JugadaInvalida("formato", "Pedido inválido.")
         return datos
+
+    def recordar(r, token):
+        if token:
+            r.set_cookie(COOKIE, token, max_age=UN_ANIO, httponly=True,
+                         samesite="Lax", secure=request.is_secure)
+        return r
 
     def dispositivo():
         return metricas.dispositivo(request.headers.get("User-Agent", ""))
@@ -150,6 +157,10 @@ def create_app(ruta_db=None, reloj=time.time, rng=None):
     def inicio():
         return render_template("index.html")
 
+    @app.get("/privacidad")
+    def privacidad():
+        return render_template("privacidad.html", contacto=os.environ.get("PARRILLA_CONTACTO", "").strip())
+
     @app.get("/manifest.webmanifest")
     def manifiesto():
         def icono(archivo, lado, uso):
@@ -215,6 +226,7 @@ def create_app(ruta_db=None, reloj=time.time, rng=None):
         r = jsonify(
             apodo=apodo,
             aviso_liga=aviso,
+            google=google.ver(con(), cuenta, usuario["id"] if usuario else nuevo, ahora),
             estado=logica.vista(estado, ahora),
             reglas={
                 "columnas": config.COLUMNAS, "filas": config.FILAS,
@@ -232,9 +244,7 @@ def create_app(ruta_db=None, reloj=time.time, rng=None):
                 "productos": [dict(id=i, nombre=n, precio=p, detalle=d, adornos=a)
                               for i, (n, p, d, a) in config.PRODUCTOS.items()],
             })
-        r.set_cookie(COOKIE, token, max_age=UN_ANIO, httponly=True,
-                     samesite="Lax", secure=request.is_secure)
-        return r
+        return recordar(r, token)
 
     @app.post("/api/generar")
     def generar():
@@ -332,6 +342,57 @@ def create_app(ruta_db=None, reloj=time.time, rng=None):
         nuevo = logica.limpiar_apodo(cuerpo().get("apodo"))
         base.cambiar_apodo(con(), usuario["id"], nuevo)
         return jsonify(apodo=nuevo)
+
+    @app.post("/api/google/empezar")
+    def google_empezar():
+        usuario = usuario_actual()
+        cuerpo()
+        if not cuenta.disponible:
+            raise logica.JugadaInvalida("google", "Google no está disponible ahora.")
+        with base.transaccion(con()):
+            return jsonify(ir=google.empezar(con(), cuenta, usuario["id"],
+                                             url_for("google_volver", _external=True), reloj()))
+
+    @app.get("/google/volver")
+    def google_volver():
+        """Google manda acá al jugador. Vale solo con el pase que pidió este mismo aparato."""
+        token = request.cookies.get(COOKIE)
+        usuario = base.buscar_usuario(con(), token) if token else None
+        ahora = reloj()
+        pase = None
+        if usuario and cuenta.disponible:
+            with base.transaccion(con()):
+                pase = google.usar_pase(con(), usuario["id"], request.args.get("state", ""), ahora)
+        if pase is None:
+            return redirect("/?google=fallo")
+        if "code" not in request.args:
+            return redirect("/?google=cancelado")
+        try:
+            datos = cuenta.canjear(request.args["code"], url_for("google_volver", _external=True), pase["prueba"])
+            huella = google.huella(datos, cuenta.cliente, pase["nonce"], ahora)
+        except (OSError, ValueError, KeyError, IndexError, AttributeError) as e:
+            app.logger.warning("Google no validó la entrada: %s", type(e).__name__)
+            anotar_error({"mensaje": f"google {type(e).__name__}", "lugar": "google"})
+            return redirect("/?google=fallo")
+        with base.transaccion(con()):
+            que, nuevo = google.volver(con(), usuario["id"], huella, ahora)
+        return recordar(redirect(f"/?google={que}"), nuevo)
+
+    @app.post("/api/google/elegir")
+    def google_elegir():
+        usuario = usuario_actual()
+        cual = cuerpo().get("cual")
+        with base.transaccion(con()):
+            nuevo = google.elegir(con(), usuario["id"], cual, reloj())
+        return recordar(jsonify(ok=True), nuevo)
+
+    @app.post("/api/google/desvincular")
+    def google_desvincular():
+        usuario = usuario_actual()
+        cuerpo()
+        with base.transaccion(con()):
+            google.desvincular(con(), usuario["id"])
+        return jsonify(ok=True)
 
     app.register_blueprint(admin.crear(ruta_db, reloj))
     return app

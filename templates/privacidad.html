@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17438c">
+<title>Privacidad de {{ NOMBRE }}</title>
+<link rel="icon" href="{{ url_for('static', filename='icono.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/privacidad.css') }}">
+</head>
+<body>
+<main>
+  <p><a href="/">Volver a {{ NOMBRE }}</a></p>
+  <h1>Qué guardamos de vos</h1>
+  <p>Jugás como invitado, sin registrarte. No pedimos mail, nombre real, teléfono ni ubicación.</p>
+
+  <h2>Tu partida</h2>
+  <p>Guardamos tu apodo, tu avance, tus amigos dentro del juego y tu lugar en el ranking. El apodo lo ven los demás jugadores: no pongas tu nombre completo.</p>
+
+  <h2>Cómo se usa el juego</h2>
+  <p>Anotamos cuándo jugás, qué hacés en el juego, el tipo de aparato, desde qué página llegaste y los errores. Sirve para mejorar el juego. Lo guardamos nosotros y no lo vendemos.</p>
+
+  <h2>Si guardás con Google</h2>
+  <p>Es opcional. Google nos confirma que sos la misma persona con un identificador. No pedimos tu mail, tu nombre ni tu foto. Tampoco guardamos el identificador: guardamos una huella que solo sirve para reconocer tu cuenta cuando volvés.</p>
+  <p>Para quitarla: tocá "Lo de…", después "Guardada con Google" y "Dejar de usar Google". La huella se borra en el momento. En las copias de respaldo desaparece a los 15 días.</p>
+
+  <h2>Cookies</h2>
+  <p>Usamos una sola, para reconocer tu partida en este aparato. Dura un año. No hay cookies de publicidad.</p>
+
+  <h2>Quién más interviene</h2>
+  <p>La conexión pasa por Cloudflare, que ve tu dirección de internet para hacer llegar el juego. Nosotros la usamos un rato en memoria para frenar abusos y no la anotamos en la base. Google interviene solo si elegís guardar con tu cuenta.</p>
+
+  <h2>Borrar tus datos</h2>
+  {% if contacto %}<p>Escribinos a <a href="mailto:{{ contacto }}">{{ contacto }}</a> con tu código de amigo. Está en la copa, solapa Amigos.</p>
+  {% else %}<p>Todavía estamos armando el canal de contacto.</p>{% endif %}
+
+  <p class="fecha">Última actualización: 29 de diciembre de 2026.</p>
+</main>
+</body>
+</html>

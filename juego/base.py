@@ -71,6 +71,23 @@ CREATE TABLE IF NOT EXISTS dias_activos (
     user_id INTEGER NOT NULL,
     PRIMARY KEY (dia, user_id)
 );
+CREATE TABLE IF NOT EXISTS llaves (
+    token_hash TEXT PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    creado REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS google_pases (
+    estado_hash TEXT PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    nonce TEXT NOT NULL,
+    prueba TEXT NOT NULL,
+    creado REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS google_elegir (
+    usuario_id INTEGER PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+    huella TEXT NOT NULL,
+    creado REAL NOT NULL
+);
 """
 
 COLUMNAS_FASE_3 = {
@@ -107,6 +124,9 @@ def _migrar(con):
                         (f["id"], "instalacion", '{"origen": "sin dato"}', f["creado"]))
             con.executemany("INSERT OR IGNORE INTO dias_activos VALUES (?, ?)",
                             [(logica.dia(f[x]), f["id"]) for x in ("creado", "visto")])
+    if "google_hash" not in hay:
+        con.execute("ALTER TABLE usuarios ADD COLUMN google_hash TEXT")
+    con.execute("CREATE UNIQUE INDEX IF NOT EXISTS usuarios_google ON usuarios (google_hash)")
     con.execute("CREATE UNIQUE INDEX IF NOT EXISTS usuarios_codigo ON usuarios (codigo)")
     con.execute("CREATE INDEX IF NOT EXISTS usuarios_puntos ON usuarios (puntos DESC, puntos_desde)")
 
@@ -153,8 +173,11 @@ def crear_usuario(con, token, apodo, estado, ahora):
 
 
 def buscar_usuario(con, token):
-    return con.execute("SELECT * FROM usuarios WHERE token_hash = ?",
-                       (_hash(token),)).fetchone()
+    """Por el token con que nació la partida o por uno agregado al recuperarla."""
+    h = _hash(token)
+    return con.execute("""SELECT * FROM usuarios WHERE token_hash = ?
+                          OR id = (SELECT usuario_id FROM llaves WHERE token_hash = ?)""",
+                       (h, h)).fetchone()
 
 
 def cambiar_apodo(con, usuario_id, apodo):

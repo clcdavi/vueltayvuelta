@@ -1,0 +1,10 @@
+@font-face { font-family: "Sansita Swashed"; src: url(../fonts/sansita-swashed.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url(../fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #f1f7f7; color: #1b2340; font: 400 17px/1.55 Archivo, system-ui, sans-serif; border-top: 10px solid #17438c; }
+main { max-width: 38em; margin: 0 auto; padding: 24px 20px 56px; }
+h1 { margin: 20px 0 12px; font: 800 34px/1.1 "Sansita Swashed", serif; color: #17438c; }
+h2 { margin: 28px 0 6px; font: 800 22px/1.2 "Sansita Swashed", serif; color: #17438c; }
+p + p { margin-top: 10px; }
+a { color: #17438c; font-weight: 700; text-underline-offset: 3px; }
+.fecha { margin-top: 32px; font-size: 15px; }
